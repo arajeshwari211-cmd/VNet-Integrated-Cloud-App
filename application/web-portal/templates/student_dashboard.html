@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1630">
+  <title>Student Cloud Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal_style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Cloud Campus home">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span>Cloud<span class="brand-light">Campus</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link active" href="/">Dashboard</a>
+      <span class="nav-caption">VNet-integrated application</span>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> SECURE CLOUD PROJECT</p>
+        <h1>Student information,<br><span>privately connected.</span></h1>
+        <p class="hero-description">
+          A server-rendered portal securely retrieves student data from a backend
+          API hosted on a private Azure virtual machine.
+        </p>
+        <form method="post" action="/">
+          <button class="primary-button" type="submit">
+            Get Student Details <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="cloud-icon">
+          <span class="cloud-spark spark-one"></span>
+          <span class="cloud-spark spark-two"></span>
+          <svg viewBox="0 0 120 90" role="presentation">
+            <path d="M92 68H34a22 22 0 0 1-3-43 31 31 0 0 1 59-4 24 24 0 0 1 2 47Z"/>
+            <path class="cloud-line" d="M49 50h22M60 39v22"/>
+          </svg>
+        </div>
+        <div class="visual-label"><span></span> Private network active</div>
+      </div>
+    </section>
+
+    <section class="status-panel" aria-live="polite">
+      <div class="status-copy">
+        <span class="status-icon {{ 'is-online' if connected else 'is-offline' }}" aria-hidden="true">
+          {{ '✓' if connected else '!' }}
+        </span>
+        <div>
+          <p class="status-title">{{ 'Backend connected' if connected else 'Backend not connected' }}</p>
+          <p class="status-description">{{ connection_message }}</p>
+        </div>
+      </div>
+      <span class="status-pill {{ 'pill-online' if connected else 'pill-offline' }}">
+        <span class="status-dot"></span>{{ 'ONLINE' if connected else 'OFFLINE' }}
+      </span>
+    </section>
+
+    {% if error_message %}
+    <section class="message-card error-message" role="alert">
+      <strong>Couldn’t load student details</strong>
+      <p>{{ error_message }}</p>
+    </section>
+    {% endif %}
+
+    {% if student %}
+    <section class="student-card" aria-labelledby="student-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">STUDENT PROFILE</p>
+          <h2 id="student-heading">Details from the private API</h2>
+        </div>
+        <span class="data-badge">API response</span>
+      </div>
+      <div class="student-grid">
+        <div class="student-field student-name">
+          <span class="field-label">Full name</span>
+          <strong>{{ student.get('name', 'Not provided') }}</strong>
+        </div>
+        <div class="student-field">
+          <span class="field-label">Student ID</span>
+          <strong>{{ student.get('student_id', 'Not provided') }}</strong>
+        </div>
+        <div class="student-field">
+          <span class="field-label">Department</span>
+          <strong>{{ student.get('department', 'Not provided') }}</strong>
+        </div>
+        <div class="student-field">
+          <span class="field-label">Academic year</span>
+          <strong>{{ student.get('year', 'Not provided') }}</strong>
+        </div>
+        <div class="student-field student-project">
+          <span class="field-label">Project</span>
+          <strong>{{ student.get('project', 'Not provided') }}</strong>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="architecture-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SOLUTION OVERVIEW</p>
+          <h2>Built for private communication</h2>
+        </div>
+        <p class="section-note">The API is not exposed to the public internet.</p>
+      </div>
+      <div class="architecture-grid">
+        <article class="architecture-card">
+          <span class="card-icon icon-app" aria-hidden="true">↗</span>
+          <span class="card-label">APPLICATION</span>
+          <h3>Azure App Service</h3>
+          <p>Hosts this secure, server-rendered web portal.</p>
+        </article>
+        <article class="architecture-card">
+          <span class="card-icon icon-vm" aria-hidden="true">▦</span>
+          <span class="card-label">BACKEND</span>
+          <h3>Azure Linux Virtual Machine</h3>
+          <p>Runs the student API on a private network interface.</p>
+        </article>
+        <article class="architecture-card">
+          <span class="card-icon icon-network" aria-hidden="true">⌘</span>
+          <span class="card-label">NETWORK</span>
+          <h3>Azure Virtual Network</h3>
+          <p>Provides isolated subnets and private routing.</p>
+        </article>
+        <article class="architecture-card">
+          <span class="card-icon icon-private" aria-hidden="true">⌁</span>
+          <span class="card-label">COMMUNICATION</span>
+          <h3>Private IP</h3>
+          <p>App Service reaches the backend through VNet Integration.</p>
+        </article>
+        <article class="architecture-card">
+          <span class="card-icon icon-deploy" aria-hidden="true">⟳</span>
+          <span class="card-label">DEPLOYMENT</span>
+          <h3>GitHub Actions CI/CD</h3>
+          <p>Validates Python and deploys the portal to App Service.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>VNet-Integrated Cloud Application</span>
+      <span>Secure communication · Private by design</span>
+    </footer>
+  </main>
+</body>
+</html>
